@@ -34,6 +34,21 @@ mvn -f recall/pom.xml spring-boot:run -Dspring-boot.run.profiles=local
 
 Open [Swagger UI](http://localhost:8080/swagger-ui/index.html) or the [OpenAPI document](http://localhost:8080/v3/api-docs). The local H2 database resets when the process stops. Use test data for the walkthrough.
 
+The local profile generates a fresh JWT signing key on startup. Sign in again after restarting the API.
+
+## Production settings
+
+Set the following environment variables on the API host. The production profile uses PostgreSQL. Docker Compose passes these variables to the API container. For a local Compose launch, copy [.env.example](.env.example) to `.env` and fill it in locally.
+
+| Variable | Value |
+| --- | --- |
+| `SPRING_DATASOURCE_URL` | PostgreSQL JDBC URL, starting with `jdbc:postgresql://` |
+| `SPRING_DATASOURCE_USERNAME` | Database user |
+| `SPRING_DATASOURCE_PASSWORD` | Database password |
+| `JWT_SECRET_KEY` | A private signing key, for example the output of `openssl rand -hex 32` |
+
+Keep these values on the server. Changing the signing key requires users to sign in again.
+
 ## Try the API
 
 1. Register with `POST /users/signup`. Supply `username`, `firstName`, `lastName`, `email` and a test `password`.

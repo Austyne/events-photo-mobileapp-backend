@@ -40,3 +40,8 @@ build/
 
 ###MAC ###
 .DS_Store
+
+# Local deployment settings
+.env
+.env.*
+!.env.example

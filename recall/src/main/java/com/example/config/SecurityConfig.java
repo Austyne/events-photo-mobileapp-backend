@@ -1,6 +1,5 @@
 package com.example.config;
 
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
@@ -14,23 +13,19 @@ import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.OctetSequenceKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
-import jakarta.persistence.EnumType;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.h2.H2ConsoleProperties;
 import static org.springframework.boot.autoconfigure.security.servlet.PathRequest.toH2Console;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -43,13 +38,11 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import com.example.repository.UserRepository;
 
 @Configuration
 @EnableConfigurationProperties({ CorsProperties.class, JwtProperties.class, H2ConsoleProperties.class })
 @EnableMethodSecurity
 public class SecurityConfig {
-    private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
     /**
      * This sets up a separate security filter chain for the H2 console
@@ -111,18 +104,20 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecretKey secretKey(JwtProperties jwtProperties) throws NoSuchAlgorithmException {
-        final var secretKeyProperty = jwtProperties.secretKey();
-        if (secretKeyProperty == null || secretKeyProperty.isEmpty()) {
-            log.warn("No secret key configured, generating a random key");
-            final var secretKeyGenerator = KeyGenerator.getInstance("AES");
-            return secretKeyGenerator.generateKey();
-        } else {
-            final var bytes = jwtProperties.secretKey().getBytes(StandardCharsets.UTF_8);
-            // Even though we're doing HMAC-SHA256, not AES, we still need to provide an
-            // algorithm
-            return new SecretKeySpec(bytes, "AES");
+    @Profile("local")
+    public SecretKey localSecretKey() throws NoSuchAlgorithmException {
+        // Local sessions expire on restart along with the H2 database.
+        return KeyGenerator.getInstance("HmacSHA256").generateKey();
+    }
+
+    @Bean
+    @Profile("!local")
+    public SecretKey secretKey(JwtProperties jwtProperties) {
+        final String value = jwtProperties.secretKey();
+        if (value == null || value.isBlank() || value.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException("Set JWT_SECRET_KEY to at least 32 random bytes");
         }
+        return new SecretKeySpec(value.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
     }
 
     @Bean
