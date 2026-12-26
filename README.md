@@ -58,10 +58,10 @@ Open [Swagger UI](http://localhost:8080/swagger-ui/index.html) or the [OpenAPI d
 | Area | Behaviour |
 | --- | --- |
 | [Accounts](recall/src/main/java/com/example/service/UserService.java) | Checks for duplicate usernames, encodes passwords and issues a JWT on login. |
-| [Events](recall/src/main/java/com/example/service/EventService.java) | Adds the host as the first participant, handles joins and checks ownership before event deletion. |
+| [Events](recall/src/main/java/com/example/service/EventService.java) | Adds the host as the first participant, uses the authenticated account for membership and checks ownership before deletion. |
 | [Pictures](recall/src/main/java/com/example/service/PictureService.java) | Looks up photo records and checks the uploader before deleting a record. |
 | [Persistence](recall/src/main/java/com/example/models/Event.java) | Maps the event, participant usernames and associated pictures with JPA. |
-| [Mobile upload](https://github.com/Austyne/events-photo-mobileapp-frontend/blob/main/service/supabaseService.ts) | Uploads a JPEG and posts its URL to the API. |
+| [Mobile upload](https://github.com/Austyne/events-photo-mobileapp-frontend/blob/main/app/camera-test.tsx) | Uploads a JPEG and posts its URL to the API. |
 
 Deleting a picture record removes the database entry. Removing the underlying object from storage is a separate operation.
 

@@ -79,7 +79,6 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(request -> "OPTIONS".equals(request.getMethod())).permitAll()
                         .requestMatchers("/users/login", "/users/signup").permitAll()
-                        // .requestMatchers("/events", "/events/**").permitAll()
                         .requestMatchers("/friends/**", "/status", "/reset-database").permitAll()
                         .requestMatchers("/error/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
                         .permitAll()
@@ -114,7 +113,6 @@ public class SecurityConfig {
     @Bean
     public SecretKey secretKey(JwtProperties jwtProperties) throws NoSuchAlgorithmException {
         final var secretKeyProperty = jwtProperties.secretKey();
-        log.info("Secret Key: {}", secretKeyProperty);
         if (secretKeyProperty == null || secretKeyProperty.isEmpty()) {
             log.warn("No secret key configured, generating a random key");
             final var secretKeyGenerator = KeyGenerator.getInstance("AES");

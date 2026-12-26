@@ -42,17 +42,12 @@ public class EventController {
     public void addPictureToEvent(@PathVariable("event") String eventName,
             @RequestBody PictureRequest request,
             Authentication authentication) {
-        final String username = authentication != null ? authentication.getName() : null;
-        try {
-            eventService.addPictureToEvent(eventName, request.getUrl(), username);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        eventService.addPictureToEvent(eventName, request.getUrl(), authentication.getName());
     }
 
     @PostMapping("/{eventName}/join")
-    public void addCurrentUserToEvent(@PathVariable String eventName, @RequestBody String username) {
-        eventService.addCurrentUserToEvent(eventName, username);
+    public void addCurrentUserToEvent(@PathVariable String eventName, Authentication authentication) {
+        eventService.addCurrentUserToEvent(eventName, authentication.getName());
     }
 
     @DeleteMapping("/{name}")

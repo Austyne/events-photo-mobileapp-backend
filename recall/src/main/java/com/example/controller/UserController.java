@@ -2,8 +2,6 @@ package com.example.controller;
 
 import java.util.List;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -24,7 +22,6 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 @RestController
 @RequestMapping("/users")
 public class UserController {
-    private static final Logger log = LoggerFactory.getLogger(UserController.class);
     final UserService userService;
 
     public UserController(UserService userService) {
@@ -43,8 +40,6 @@ public class UserController {
 
     @PostMapping("/signup")
     public User signup(@Valid @RequestBody UserInput userInput) {
-        log.info("Signup request received - Username: {}, Email: {}, FirstName: {}, LastName: {}",
-                userInput.username(), userInput.email(), userInput.firstName(), userInput.lastName());
         return userService.signup(userInput);
     }
 

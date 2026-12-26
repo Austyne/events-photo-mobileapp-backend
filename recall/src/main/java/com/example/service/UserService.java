@@ -68,9 +68,9 @@ public class UserService {
         final var hashedPassword = passwordEncoder.encode(userInput.password());
         final var user = new User(
                 userInput.username(),
+                userInput.email(),
                 userInput.firstName(),
                 userInput.lastName(),
-                userInput.email(),
                 hashedPassword);
 
         final var savedUser = userRepository.save(user);
